@@ -1,5 +1,5 @@
-$fn = 20;
-// $fn = 200;
+// $fn = 20;
+$fn = 200;
 
 box=285;
 boxz=72;
@@ -9,6 +9,8 @@ boards=20;
 
 cardl=88;
 cardw=58;
+scardl=68;
+scardw=45;
 
 w_min=1.6;
 cardsy=w_min+cardl+w_min;
@@ -31,14 +33,14 @@ module box() {
 		cube([box,box,boxz+1]);
 	}
 }
-box();
+// box();
 
 module cards_full_placeholder(y) {
 	color("lightblue") cube([cardsx,y,cardsz]);
 }
-translate([box-cardsx,box-cardsy,0]) cards_full_placeholder(cardsy);
-translate([box-cardsx,box-cardsy-0.5-cardsy,0]) cards_full_placeholder(cardsy);
-translate([box-cardsx,box-cardsy-0.5-cardsy-0.5-cardsy,0]) cards_full_placeholder(cardsy);
+// translate([box-cardsx,box-cardsy,0]) cards_full_placeholder(cardsy);
+// translate([box-cardsx,box-cardsy-0.5-cardsy,0]) cards_full_placeholder(cardsy);
+// translate([box-cardsx,box-cardsy-0.5-cardsy-0.5-cardsy,0]) cards_full_placeholder(cardsy);
 
 module misc_drawer() {
 	color("lightyellow") difference() {
@@ -47,7 +49,7 @@ module misc_drawer() {
 		translate([miscx/2,w_min,0]) rotate([-90,0,0]) cylinder(h=miscy-2*w_min, r=20);
 	}
 }
-misc_drawer();
+// misc_drawer();
 
 miscz_player = 11;
 miscz_duet = 20;
@@ -74,9 +76,9 @@ module misc_player() {
 		}
 	}
 }
-translate([0,miscz_player,0])
-translate([w_min,w_min,w_min]) rotate([90,0,0])
-misc_player();
+// translate([0,miscz_player,0])
+// translate([w_min,w_min,w_min]) rotate([90,0,0])
+// misc_player();
 
 module misc_duet() {
 	color("white") difference() {
@@ -121,9 +123,9 @@ module ying_yang(r,h){
 		}
 	}
 }
-translate([0,miscz_player+miscz_duet,0])
-translate([w_min,w_min,w_min]) rotate([90,0,0])
-misc_duet();
+// translate([0,miscz_player+miscz_duet,0])
+// translate([w_min,w_min,w_min]) rotate([90,0,0])
+// misc_duet();
 
 module misc_tokens(){
 	color("yellow") difference() {
@@ -148,9 +150,9 @@ module icontoken(x) {
 		}
 	}
 }
-translate([0,miscz_player+miscz_duet+miscz_token,0])
-translate([w_min,w_min,w_min]) rotate([90,0,0])
-misc_tokens();
+// translate([0,miscz_player+miscz_duet+miscz_token,0])
+// translate([w_min,w_min,w_min]) rotate([90,0,0])
+// misc_tokens();
 
 module misc_eggs(){
 	color("orange") difference() {
@@ -163,9 +165,9 @@ module misc_eggs(){
 		// translate([miscxi/2,misczi+cubex/2-0.8,miscz_token/2]) icontoken(cubex);
 	}
 }
-translate([0,miscz_player+miscz_duet+miscz_token+miscz_eggs,0])
-translate([w_min,w_min,w_min]) rotate([90,0,0])
-misc_eggs();
+// translate([0,miscz_player+miscz_duet+miscz_token+miscz_eggs,0])
+// translate([w_min,w_min,w_min]) rotate([90,0,0])
+// misc_eggs();
 
 etcy=box-cardsy-cardsy-1;
 foodx=cardsx-w_min*2;
@@ -187,7 +189,8 @@ module etc_cards() {
 			translate([cardl/2,cardw,-w_min-1]) cylinder(h = cardsz+2, r = 25);
 		}
 		translate([cardsx-x_min-cardl,etcy-w_min-cardw,w_min]) union() {
-			cube_rounded([cardl,cardw,cardsz]);
+			translate([0,0,19]) cube_rounded([cardl,cardw,cardsz]);
+			translate([(cardl-scardl)/2,cardw-scardw,0]) cube_rounded([scardl,scardw,cardsz]);
 			translate([cardl/2,cardw,-w_min-1]) cylinder(h = cardsz+2, r = 25);
 		}
 		translate([w_min,-etcy+foody,w_min]) cube([foodx,etcy,foodz]);
@@ -211,7 +214,7 @@ module etc_drawer() {
 		translate([w_min,w_min,w_min]) tray_rounded([x-2*w_min,y-2*w_min,z], r=r);
 	}
 }
-etc_drawer();
+// etc_drawer();
 
 module etc_food1() {
 	// worms, berries, crop
@@ -224,7 +227,7 @@ module etc_food1() {
 		}
 	}
 }
-translate([miscx+1+w_min,w_min,w_min]) etc_food1();
+// translate([miscx+1+w_min,w_min,w_min]) etc_food1();
 
 module etc_food2() {
 	// fish, mouse, nectar
@@ -238,7 +241,7 @@ module etc_food2() {
 		translate([w_min+smalltrayx+w_min+smalltrayx+w_min,w_min,w_min]) tray_rounded([largetrayx,ytray,20],r=5);
 	}
 }
-translate([miscx+1+w_min,w_min,w_min+foodzd]) etc_food2();
+// translate([miscx+1+w_min,w_min,w_min+foodzd]) etc_food2();
 
 module etc_lid() {
 	difference() {
@@ -247,7 +250,7 @@ module etc_lid() {
 		translate([w_min,w_min,w_min]) cube([cardsx-2*w_min,foody,cardsz-2*w_min]);
 	}
 }
-translate([miscx+1,0,0]) etc_lid();
+// translate([miscx+1,0,0]) etc_lid();
 
 // helpers
 module cube_rounded(v, r=3, center=false){
