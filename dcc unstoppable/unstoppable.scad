@@ -1,17 +1,18 @@
 $fn = 36;
 
-bx=201;
+bx=200.5;
 by=258;
 bz=87;
 
-cx=98;
+// cx=98.5;
 cz=63;
 csz=71;
 
 b=0.8;   // wall box
-wb=2;   // wall box
-wc=1.6;   // wall card seperator
-wm=bx-2*cx-2*wb;    // wall midsection
+wb=0.86;   // wall box
+cx=(bx-3*wb)/2;
+echo(cx);
+wc=1.27;   // wall card seperator
 wr=wb; // wall radius
 wrt=12; // wall radius top
 
@@ -27,40 +28,55 @@ module crawler() {
         4,  // imani
         4,  // prepotente
         4,  // archie
+        4,  // upcoming
+        4,  // upcoming
+        4,  // upcoming
+        4,  // upcoming
+    ];
+    left_offset = [
+        for (o = 0, i = 0; i < len(left); o = o+left[i], i = i+1) o + wc*i
     ];
     right = [
-        15, // starting
-        2,  // stairs
-        10,  // byoc
+        16, // starting
+        3,  // stairs
+        16,  // byoc
+        4,  // upcoming
     ];
-    y=36;
+    right_offset = [
+        for (o = 0, i = 0; i < len(right); o = o+right[i], i = i+1) o + wc*i
+    ];
+    y=left_offset[len(left_offset)-1] + left[len(left)-1] + 2*wb;
+
+    csy=7.35;
 
 
     difference() {
         cube_rounded([x,y,z]);
         // left
-        left_offset = [
-            for (o = 0, i = 0; i < len(left); o = o+left[i], i = i+1) o + wc*i
-        ];
         echo(left_offset);
         for(i = [0 : len(left) - 1]) {
             translate(v = [wb,left_offset[i]+wb,b]) cube([cx, left[i], z]);
         }
         translate([wb+cx/2,0,0]) rotate([90,0,0]) resize([cx*0.6,30,4*y]) cylinder(h = 4*y, r = 1, $fn=6, center=true);
         translate([wb+cx/2,0,z]) rotate([-90,0,0]) hexcorner(h = 4*y, r = z*0.5);
-        translate([wb+cx/2,wb,z]) rotate([-90,0,0]) resize([cx,cx*0.8,y-2*wb]) cylinder(h = y-2*wb, r = 1, $fn=6);
+        translate([wb+cx/2,wb,z-30]) union() {
+            rotate([-90,0,0]) resize([cx,cx/3,y-2*wb]) cylinder(h = y-2*wb, r = 1, $fn=6);
+            translate([-cx/2,0,0]) cube([cx,y-2*wb,z]);
+        }
 
         // right
-        right_offset = [
-            for (o = 0, i = 0; i < len(right); o = o+right[i], i = i+1) o + wc*i
-        ];
         echo(right_offset);
         for(i = [0 : len(right) - 1]) {
-            translate(v = [wb+cx+wm,right_offset[i]+wb,b]) cube([cx, right[i], z]);
+            translate(v = [wb+cx+wb,right_offset[i]+wb,b]) cube([cx, right[i], z]);
         }
-        translate([wb+cx+wm+cx/2,0,0]) rotate([90,0,0]) resize([cx*0.6,30,4*y]) cylinder(h = 4*y, r = 1, $fn=6, center=true);
-        translate([wb+cx+wm+cx/2,0,z]) rotate([-90,0,0]) hexcorner(h = 4*y, r = z*0.45);
-        translate([wb+cx+wm+cx/2,wb,z]) rotate([-90,0,0]) resize([cx,cx*0.8,y-2*wb]) cylinder(h = y-2*wb, r = 1, $fn=6);
+        translate([wb+cx+wb+cx/2,0,0]) rotate([90,0,0]) resize([cx*0.6,30,(y-csy-wb-wc)*2]) cylinder(h = 10, r = 1, $fn=6, center=true);
+        translate([wb+cx+wb+cx/2,0,z]) rotate([-90,0,0]) hexcorner(h = 4*y, r = z*0.45);
+        translate([wb+cx+wb+cx/2,wb,z-30]) union() {
+            rotate([-90,0,0]) resize([cx,cx/3,y-2*wb]) cylinder(h = y-2*wb, r = 1, $fn=6);
+            translate([-cx/2,0,0]) cube([cx,y-2*wb,z]);
+        }
+        translate([wb+cx+wb,y-wb-csy,b]) cube([(cx-wc)/2,csy,z]);
+        translate([x-(cx-wc)/2-wb,y-wb-csy,b]) cube([(cx-wc)/2,csy,z]);
     }
 }
 
