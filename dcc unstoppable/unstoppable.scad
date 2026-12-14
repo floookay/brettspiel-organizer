@@ -11,13 +11,14 @@ csz=71;
 b=0.8;   // wall box
 wb=0.86;   // wall box
 cx=(bx-3*wb)/2;
-echo(cx);
 wc=1.27;   // wall card seperator
 wr=wb; // wall radius
 wrt=12; // wall radius top
 
 
-crawler();
+// crawler();
+// floors();
+upgrades();
 module crawler() {
     x=bx;
     z=b+csz;
@@ -36,24 +37,23 @@ module crawler() {
     left_offset = [
         for (o = 0, i = 0; i < len(left); o = o+left[i], i = i+1) o + wc*i
     ];
+    y=left_offset[len(left_offset)-1] + left[len(left)-1] + 2*wb;
     right = [
         16, // starting
-        3,  // stairs
-        16,  // byoc
+        15,  // byoc
+        4,  // upcoming
         4,  // upcoming
     ];
     right_offset = [
         for (o = 0, i = 0; i < len(right); o = o+right[i], i = i+1) o + wc*i
     ];
-    y=left_offset[len(left_offset)-1] + left[len(left)-1] + 2*wb;
 
     csy=7.35;
 
-
+    echo("crawler", y);
     difference() {
         cube_rounded([x,y,z]);
         // left
-        echo(left_offset);
         for(i = [0 : len(left) - 1]) {
             translate(v = [wb,left_offset[i]+wb,b]) cube([cx, left[i], z]);
         }
@@ -65,7 +65,6 @@ module crawler() {
         }
 
         // right
-        echo(right_offset);
         for(i = [0 : len(right) - 1]) {
             translate(v = [wb+cx+wb,right_offset[i]+wb,b]) cube([cx, right[i], z]);
         }
@@ -79,6 +78,111 @@ module crawler() {
         translate([x-(cx-wc)/2-wb,y-wb-csy,b]) cube([(cx-wc)/2,csy,z]);
     }
 }
+
+module floors() {
+    x=bx;
+    z=b+csz;
+    left = [
+        3,  // stairs
+        9,  // additional
+        14, // floor 1
+        15, // floor 2
+        20, // floor 3
+        14, // floor 4
+    ];
+    left_offset = [
+        for (o = 0, i = 0; i < len(left); o = o+left[i], i = i+1) o + wc*i
+    ];
+    y=left_offset[len(left_offset)-1] + left[len(left)-1] + 2*wb;
+    f=((y-wb*2)-4*wc)/5;
+    right = [
+        f,  // floor 5
+        f,  // floor 6
+        f,  // floor 7
+        f,  // floor 8
+        f,  // floor 9
+    ];
+    right_offset = [
+        for (o = 0, i = 0; i < len(right); o = o+right[i], i = i+1) o + wc*i
+    ];
+
+    echo("floors", y);
+    difference() {
+        cube_rounded([x,y,z]);
+        // left
+        for(i = [0 : len(left) - 1]) {
+            translate(v = [wb,left_offset[i]+wb,b]) cube([cx, left[i], z]);
+        }
+        translate([wb+cx/2,0,0]) rotate([90,0,0]) resize([cx*0.6,30,4*y]) cylinder(h = 4*y, r = 1, $fn=6, center=true);
+        translate([wb+cx/2,0,z]) rotate([-90,0,0]) hexcorner(h = 4*y, r = z*0.5);
+        translate([wb+cx/2,wb,z-30]) union() {
+            rotate([-90,0,0]) resize([cx,cx/3,y-2*wb]) cylinder(h = y-2*wb, r = 1, $fn=6);
+            translate([-cx/2,0,0]) cube([cx,y-2*wb,z]);
+        }
+
+        // right
+        for(i = [0 : len(right) - 1]) {
+            translate(v = [wb+cx+wb,right_offset[i]+wb,b]) cube([cx, right[i], z]);
+        }
+        translate([wb+cx+wb+cx/2,0,0]) rotate([90,0,0]) resize([cx*0.6,30,4*y]) cylinder(h = 10, r = 1, $fn=6, center=true);
+        translate([wb+cx+wb+cx/2,0,z]) rotate([-90,0,0]) hexcorner(h = 4*y, r = z*0.45);
+        translate([wb+cx+wb+cx/2,wb,z-30]) union() {
+            rotate([-90,0,0]) resize([cx,cx/3,y-2*wb]) cylinder(h = y-2*wb, r = 1, $fn=6);
+            translate([-cx/2,0,0]) cube([cx,y-2*wb,z]);
+        }
+    }
+}
+
+module upgrades() {
+    x=bx;
+    z=b+csz;
+    left = [
+        16+6,  // upgrades
+        6+4, // level 1
+        8+4, // level 2
+    ];
+    left_offset = [
+        for (o = 0, i = 0; i < len(left); o = o+left[i], i = i+1) o + wc*i
+    ];
+    y=left_offset[len(left_offset)-1] + left[len(left)-1] + 2*wb;
+    right = [
+        7+4, // level 3
+        6+5, // level 4
+        6+4.7,  // level 5
+        6+4,  // level 6
+    ];
+    right_offset = [
+        for (o = 0, i = 0; i < len(right); o = o+right[i], i = i+1) o + wc*i
+    ];
+
+    echo("upgrades", y);
+    difference() {
+        cube_rounded([x,y,z]);
+        // left
+        for(i = [0 : len(left) - 1]) {
+            translate(v = [wb,left_offset[i]+wb,b]) cube([cx, left[i], z]);
+        }
+        translate([wb+cx/2,0,0]) rotate([90,0,0]) resize([cx*0.6,30,4*y]) cylinder(h = 4*y, r = 1, $fn=6, center=true);
+        translate([wb+cx/2,0,z]) rotate([-90,0,0]) hexcorner(h = 4*y, r = z*0.5);
+        translate([wb+cx/2,wb,z-30]) union() {
+            rotate([-90,0,0]) resize([cx,cx/3,y-2*wb]) cylinder(h = y-2*wb, r = 1, $fn=6);
+            translate([-cx/2,0,0]) cube([cx,y-2*wb,z]);
+        }
+
+        // right
+        for(i = [0 : len(right) - 1]) {
+            translate(v = [wb+cx+wb,right_offset[i]+wb,b]) cube([cx, right[i], z]);
+        }
+        translate([wb+cx+wb+cx/2,0,0]) rotate([90,0,0]) resize([cx*0.6,30,4*y]) cylinder(h = 10, r = 1, $fn=6, center=true);
+        translate([wb+cx+wb+cx/2,0,z]) rotate([-90,0,0]) hexcorner(h = 4*y, r = z*0.45);
+        translate([wb+cx+wb+cx/2,wb,z-30]) union() {
+            rotate([-90,0,0]) resize([cx,cx/3,y-2*wb]) cylinder(h = y-2*wb, r = 1, $fn=6);
+            translate([-cx/2,0,0]) cube([cx,y-2*wb,z]);
+        }
+    }
+}
+
+echo(by - (53.15 + 83.07 + 48.26)); // 73.52 -> 70
 
 module hexcorner(h,r) {
     cylinder(h = h, r = r, $fn=6, center=true);
