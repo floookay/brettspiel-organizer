@@ -1,4 +1,5 @@
-$fn = 36;
+// $fn = 36;
+$fn = 360;
 
 bx=200.5;
 by=258;
@@ -9,7 +10,8 @@ cz=63;
 csz=71;
 
 b=0.8;   // wall box
-wb=0.86;   // wall box
+wb=0.86;   // wall box (2 lines 0.4mm nozzle)
+wbp=1.27;   // wall box plus (4 lines 0.4mm nozzle)
 cx=(bx-3*wb)/2;
 wc=1.27;   // wall card seperator
 wr=wb; // wall radius
@@ -18,7 +20,10 @@ wrt=12; // wall radius top
 
 // crawler();
 // floors();
-upgrades();
+// upgrades();
+// tokencontainer((bx-2)/6);
+cuplid();
+
 module crawler() {
     x=bx;
     z=b+csz;
@@ -183,6 +188,31 @@ module upgrades() {
 }
 
 echo(by - (53.15 + 83.07 + 48.26)); // 73.52 -> 70
+t=70;
+
+
+module tokencontainer(h=30) {
+    z=b+csz;
+    r=10;
+    o=t/2;
+    difference() {
+        cube_chamfered([t,z,h],r=r);
+        translate([wbp,wbp,wbp]) cube_chamfered([t-2*wbp,z-2*wbp,h-2*wbp],r=r-wbp);
+        translate([-10,z/4,wbp]) cube([20,z/2,h-2*wbp]);
+    }
+}
+
+module cuplid() {
+    z=5;
+    r2=70/2;
+    r1=r2+0.3;
+    difference() {
+        translate([0,0,-0.6]) cylinder(h = z, r1=r1+wb, r2=r2+wb);
+        cylinder(h = z, r1=r1, r2=r2);
+        translate([-r2/2,-r2-10,0]) cube([r2,r2*2+20,z]);
+        rotate([0,0,90]) translate([-r2/2,-r2-10,0]) cube([r2,r2*2+20,z]);
+    }
+}
 
 module hexcorner(h,r) {
     cylinder(h = h, r = r, $fn=6, center=true);
@@ -197,6 +227,16 @@ module hexcorner(h,r) {
 }
 module translate_polar(r, a) {
     translate([r*cos(a), r*sin(a), 0]) children();
+}
+
+module cube_chamfered(v, r=2*wb, center=false){
+    difference() {
+        cube(v);
+        rotate([0,0,45]) cube([r,r,v[2]*2+2],center=true);
+        translate([v[0],0,0]) rotate([0,0,45]) cube([r,r,v[2]*2+2],center=true);
+        translate([v[0],v[1],0]) rotate([0,0,45]) cube([r,r,v[2]*2+2],center=true);
+        translate([0,v[1],0]) rotate([0,0,45]) cube([r,r,v[2]*2+2],center=true);
+    }
 }
 
 module cube_rounded(v, r=wb, center=false){
