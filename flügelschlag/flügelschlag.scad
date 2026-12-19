@@ -1,4 +1,4 @@
-// $fn = 20;
+// $fn = 36;
 $fn = 200;
 
 box=285;
@@ -41,6 +41,43 @@ module cards_full_placeholder(y) {
 // translate([box-cardsx,box-cardsy,0]) cards_full_placeholder(cardsy);
 // translate([box-cardsx,box-cardsy-0.5-cardsy,0]) cards_full_placeholder(cardsy);
 // translate([box-cardsx,box-cardsy-0.5-cardsy-0.5-cardsy,0]) cards_full_placeholder(cardsy);
+translate([box-cardsx,box-cardsy-0.5-cardsy,0]) too_many_birds();
+module too_many_birds() {
+	color("lightblue") difference() {
+		cube_rounded([cardsx,cardsy*2,cardsz],r=3+w_min);
+		translate([w_min,w_min,w_min]) cube_cards([cardw,cardl,cardsz]);
+		translate([w_min,w_min+cardl+w_min*2,w_min]) cube_cards([cardw,cardl,cardsz]);
+		translate([w_min+cardw+w_min,w_min,w_min]) cube_cards([cardw,cardl,cardsz]);
+		translate([w_min+cardw+w_min,w_min+cardl+w_min*2,w_min]) cube_cards([cardw,cardl,cardsz]);
+		translate([cardsx-cardw-w_min,w_min,w_min]) cube_cards([cardw,cardl,cardsz]);
+		translate([cardsx-cardw-w_min,w_min+cardl+w_min*2,w_min]) cube_cards([cardw,cardl,cardsz]);
+		translate([cardw/2+w_min,0,cardsz]) rotate([-90,0,0]) hexcorner(h = 500, r = 26);
+		translate([cardw/2+w_min+cardw+w_min,0,cardsz]) rotate([-90,0,0]) hexcorner(h = 500, r = 26);
+		translate([cardsx-cardw/2-w_min,0,cardsz]) rotate([-90,0,0]) hexcorner(h = 500, r = 26);
+		// small cards
+		scx=cardsx-3*cardw-3*w_min-2*w_min;
+		scy=(cardsy*2-2*w_min-20)/2;
+		translate([cardsx-cardw-w_min*2-scx,w_min,w_min]) tray_rounded([scx,scy,200]);
+		translate([cardsx-cardw-w_min*2-scx,cardsy*2-w_min-scy,w_min]) tray_rounded([scx,scy,200]);
+	}
+}
+module cube_cards(v) {
+	o=10;
+	cube_rounded(v);
+	translate([o,o,-o]) cube_rounded([v[0]-o*2,v[1]-o*2,v[2]], r=1);
+}
+module hexcorner(h,r) {
+	wrt=3+w_min;
+    cylinder(h = h, r = r, $fn=6, center=true);
+    translate([r,0,0]) difference() {
+        cylinder(h=h, r=wrt/cos(30)/2, center=true);
+        translate([wrt/cos(30)*cos(60), wrt/cos(30)*sin(60), 0]) cylinder(h=h, r=wrt, center=true);
+    }
+    mirror([1,0,0]) translate([r,0,0]) difference() {
+        cylinder(h=h, r=wrt/cos(30)/2, center=true);
+        translate([wrt/cos(30)*cos(60), wrt/cos(30)*sin(60), 0]) cylinder(h=h, r=wrt, center=true);
+    }
+}
 
 module misc_drawer() {
 	color("lightyellow") difference() {
@@ -200,7 +237,7 @@ module etc_cards() {
 		translate([x_min+cardl+w_min,etcy-w_min-cardw,w_min]) cube([spacex,cardw+w_min,cardsz]);
 	}
 }
-translate([miscx+1,0,0]) etc_cards();
+// translate([miscx+1,0,0]) etc_cards();
 
 module etc_drawer() {
 	x_min = w_min;
